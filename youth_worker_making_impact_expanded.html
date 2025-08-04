@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Youth Worker: Making Impact (Expanded)</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f1f8f5;
+      color: #222;
+      margin: 0;
+      padding: 20px;
+    }
+    #game-container {
+      max-width: 750px;
+      margin: auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+    }
+    h1 {
+      color: #2e7d4f;
+      font-size: 1.8em;
+    }
+    p {
+      font-size: 1.1em;
+      line-height: 1.6em;
+    }
+    .choices {
+      margin-top: 20px;
+    }
+    .choice-btn {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 14px;
+      font-size: 1.1em;
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .choice-btn:hover {
+      background-color: #388e3c;
+    }
+    .stats {
+      margin-top: 25px;
+      padding: 15px;
+      border-radius: 8px;
+      background-color: #e0f2f1;
+    }
+    .stat-line {
+      margin: 5px 0;
+      font-size: 1em;
+    }
+    .emoji {
+      margin-right: 6px;
+      font-size: 1.3em;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <h1>Youth Worker: Making Impact 🌟</h1>
+    <div id="story"></div>
+    <div class="choices" id="choices"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <script>
+    const gameData = [
+      {
+        id: "start",
+        text: "☀️ It's Monday morning. You arrive at the youth center. A group of young people are already hanging around. What do you do?",
+        choices: [
+          { text: "👋 Greet everyone warmly and ask how their weekend was", next: "conflict", effects: { empathy: 1, trust: 1 } },
+          { text: "📋 Head to your office to prepare for the day", next: "conflict", effects: { responsibility: 1 } },
+          { text: "😟 Check on a youth sitting alone looking upset", next: "conflict", effects: { empathy: 2, stress: 1 } }
+        ]
+      },
+      {
+        id: "conflict",
+        text: "🔥 Two youth begin yelling at each other — a misunderstanding about a workshop spot. What do you do?",
+        choices: [
+          { text: "🤝 Step in calmly and mediate", next: "event", effects: { communication: 2, trust: 1 } },
+          { text: "🕓 Let them cool off and check back in later", next: "event", effects: { stress: 1, empathy: 1 } },
+          { text: "📞 Call another staff member for help", next: "event", effects: { teamwork: 2, responsibility: 1 } }
+        ]
+      },
+      {
+        id: "event",
+        text: "📅 You’ve been asked to plan a youth talent night. Budget is tight and staff are limited.",
+        choices: [
+          { text: "🎨 Focus on youth-led planning with low-cost ideas", next: "checkin", effects: { responsibility: 1, trust: 1 } },
+          { text: "🤝 Ask the team to support with their strengths", next: "checkin", effects: { teamwork: 2 } },
+          { text: "🙅 Cancel the event due to lack of resources", next: "checkin", effects: { stress: -1, empathy: -1 } }
+        ]
+      },
+      {
+        id: "checkin",
+        text: "🧠 A young person who’s been quiet lately asks if they can talk privately. You’re already behind on your schedule.",
+        choices: [
+          { text: "🗣️ Listen actively and reschedule your admin", next: "burnout", effects: { empathy: 2, trust: 2, stress: 1 } },
+          { text: "🧾 Refer them to the counselor and follow up tomorrow", next: "burnout", effects: { responsibility: 1 } },
+          { text: "⏳ Ask if it can wait until the afternoon", next: "burnout", effects: { communication: 1 } }
+        ]
+      },
+      {
+        id: "burnout",
+        text: "😫 You’re feeling drained by the afternoon. A colleague offers to cover your last task.",
+        choices: [
+          { text: "🙌 Accept the support and take a short break", next: "end", effects: { wellbeing: 2, teamwork: 1 } },
+          { text: "💪 Push through and finish everything yourself", next: "end", effects: { responsibility: 2, stress: 1 } },
+          { text: "📅 Postpone less urgent work to tomorrow", next: "end", effects: { responsibility: 1, stress: -1 } }
+        ]
+      },
+      {
+        id: "end",
+        text: "🌙 The day ends. You reflect on your choices, how you supported others, and how you looked after yourself.",
+        choices: [
+          { text: "🔄 Play Again", next: "start", effects: {} }
+        ]
+      }
+    ];
+
+    let stats = {
+      empathy: 0,
+      trust: 0,
+      communication: 0,
+      responsibility: 0,
+      teamwork: 0,
+      wellbeing: 0,
+      stress: 0
+    };
+
+    function renderScene(id) {
+      const scene = gameData.find(s => s.id === id);
+      document.getElementById("story").innerHTML = `<p>${scene.text}</p>`;
+
+      const choiceContainer = document.getElementById("choices");
+      choiceContainer.innerHTML = "";
+      scene.choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.textContent = choice.text;
+        btn.className = "choice-btn";
+        btn.onclick = () => {
+          Object.entries(choice.effects).forEach(([key, value]) => {
+            stats[key] = (stats[key] || 0) + value;
+          });
+          renderScene(choice.next);
+          renderStats();
+        };
+        choiceContainer.appendChild(btn);
+      });
+    }
+
+    function renderStats() {
+      const statsDisplay = `
+        <div class="stat-line"><span class="emoji">❤️</span>Empathy: ${stats.empathy}</div>
+        <div class="stat-line"><span class="emoji">💬</span>Communication: ${stats.communication}</div>
+        <div class="stat-line"><span class="emoji">🤝</span>Trust: ${stats.trust}</div>
+        <div class="stat-line"><span class="emoji">🎯</span>Responsibility: ${stats.responsibility}</div>
+        <div class="stat-line"><span class="emoji">👥</span>Teamwork: ${stats.teamwork}</div>
+        <div class="stat-line"><span class="emoji">🧘‍♂️</span>Wellbeing: ${stats.wellbeing}</div>
+        <div class="stat-line"><span class="emoji">😓</span>Stress: ${stats.stress}</div>
+      `;
+      document.getElementById("stats").innerHTML = statsDisplay;
+    }
+
+    renderScene("start");
+    renderStats();
+  </script>
+</body>
+</html>
